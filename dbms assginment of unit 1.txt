@@ -1,0 +1,1033 @@
+CREATE TABLE employees
+(
+    employee_id NUMBER(5) PRIMARY KEY,
+    first_name VARCHAR2(50),
+    emp_name VARCHAR2(50),
+    salary NUMBER(10,2),
+    years_exp NUMBER(3),
+    job_id VARCHAR2(20),
+    hire_date DATE,
+    department_id NUMBER(5)
+);
+INSERT INTO employees
+VALUES
+(100, 'Steven', 'Steven King', 17000, 20,
+ 'AD_PRES', TO_DATE('17-06-2000','DD-MM-YYYY'), 90);
+
+INSERT INTO employees
+VALUES
+(104, 'Bruce', 'Bruce Ernst', 6000, 15,
+ 'IT_PROG', TO_DATE('21-05-2005','DD-MM-YYYY'), 40);
+
+INSERT INTO employees
+VALUES
+(119, 'Karen', 'Karen Colmenares', 2500, 8,
+ 'PU_CLERK', TO_DATE('10-08-2015','DD-MM-YYYY'), 40);
+
+COMMIT;
+
+CREATE TABLE departments
+(
+    department_id NUMBER(5) PRIMARY KEY,
+    department_name VARCHAR2(50),
+    location_id NUMBER(5)
+);
+INSERT INTO departments
+VALUES
+(40, 'Human Resources', 2400);
+
+INSERT INTO departments
+VALUES
+(90, 'Information Technology', 1700);
+
+COMMIT;
+
+
+#q1
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_message VARCHAR2(100) := 'Welcome to PL/SQL!';
+    v_roll_no NUMBER := 39;
+    v_lucky NUMBER;
+BEGIN
+    v_lucky := v_roll_no MOD 7 + 1;
+
+    DBMS_OUTPUT.PUT_LINE('Name: Bansi Gohel');
+    DBMS_OUTPUT.PUT_LINE('Roll No: ' || v_roll_no);
+    DBMS_OUTPUT.PUT_LINE(v_message);
+    DBMS_OUTPUT.PUT_LINE('Lucky Number: ' || v_lucky);
+END;
+/
+
+#q2
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_name VARCHAR2(50) := 'Bansi Gohel';
+    v_marks NUMBER(5,2) := 420;
+    v_percentage NUMBER(5,2);
+    v_dob DATE := TO_DATE('04-DEC-2006', 'DD-MON-YYYY');
+    v_passed BOOLEAN;
+BEGIN
+    v_percentage := ROUND((v_marks / 500) * 100, 2);
+
+    v_passed := v_percentage >= 40;
+
+    DBMS_OUTPUT.PUT_LINE('Name: ' || v_name);
+    DBMS_OUTPUT.PUT_LINE('Marks: ' || v_marks);
+    DBMS_OUTPUT.PUT_LINE('Percentage: ' || v_percentage);
+    DBMS_OUTPUT.PUT_LINE('Today: ' || TO_CHAR(SYSDATE, 'DD-MON-YYYY'));
+
+    IF v_passed THEN
+        DBMS_OUTPUT.PUT_LINE('Result: PASS');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Result: FAIL');
+    END IF;
+END;
+/
+
+#q3
+SET SERVEROUTPUT ON;
+
+DECLARE
+    c_gst_rate CONSTANT NUMBER := 18;
+
+    v_base_price NUMBER;
+    v_cgst NUMBER;
+    v_sgst NUMBER;
+    v_total NUMBER;
+
+    v_city VARCHAR2(50) := NULL;
+BEGIN
+    v_base_price := 39 * 500 + 1000;
+
+    v_cgst := v_base_price * 9 / 100;
+    v_sgst := v_base_price * 9 / 100;
+    v_total := v_base_price + v_cgst + v_sgst;
+
+    DBMS_OUTPUT.PUT_LINE('Base Price: Rs.' || v_base_price);
+    DBMS_OUTPUT.PUT_LINE('CGST: Rs.' || v_cgst);
+    DBMS_OUTPUT.PUT_LINE('SGST: Rs.' || v_sgst);
+    DBMS_OUTPUT.PUT_LINE('Total: Rs.' || v_total);
+
+    DBMS_OUTPUT.PUT_LINE('NVL Result: ' || NVL(v_city, 'Ahmedabad'));
+
+    DBMS_OUTPUT.PUT_LINE(
+        NVL2(v_city,
+             'City Known: ' || v_city,
+             'City Unknown')
+    );
+END;
+/
+
+#q4
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_id NUMBER := 104;
+
+    v_fname employees.first_name%TYPE;
+    v_sal employees.salary%TYPE;
+BEGIN
+    SELECT first_name, salary
+    INTO v_fname, v_sal
+    FROM employees
+    WHERE employee_id = v_id;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Employee: ' || v_fname ||
+        ' earns Rs.' || v_sal ||
+        ' per month.'
+    );
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE(
+            'Employee not found - check the ID.'
+        );
+END;
+/
+
+#q5
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_id NUMBER := 104;
+
+    v_emp employees%ROWTYPE;
+    v_yrs NUMBER;
+BEGIN
+    SELECT *
+    INTO v_emp
+    FROM employees
+    WHERE employee_id = v_id;
+
+    v_yrs := TRUNC(
+        MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12
+    );
+
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    DBMS_OUTPUT.PUT_LINE('EMPLOYEE PROFILE');
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+
+    DBMS_OUTPUT.PUT_LINE('Name       : ' || v_emp.first_name);
+    DBMS_OUTPUT.PUT_LINE('Job ID     : ' || v_emp.job_id);
+    DBMS_OUTPUT.PUT_LINE('Department : ' || v_emp.department_id);
+    DBMS_OUTPUT.PUT_LINE(
+        'Salary     : ' || TO_CHAR(v_emp.salary, 'Rs.99,999')
+    );
+    DBMS_OUTPUT.PUT_LINE(
+        'Hire Date  : ' || TO_CHAR(v_emp.hire_date, 'DD-MON-YYYY')
+    );
+    DBMS_OUTPUT.PUT_LINE('Experience : ' || v_yrs || ' Years');
+
+    IF v_yrs > 10 THEN
+        DBMS_OUTPUT.PUT_LINE('Senior Employee');
+    END IF;
+END;
+/
+
+#q6
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_p NUMBER := 39000;
+    v_month NUMBER := 1;
+    v_r NUMBER;
+    v_t NUMBER := 3;
+
+    v_si NUMBER;
+    v_ci NUMBER;
+    v_si_amount NUMBER;
+    v_ci_amount NUMBER;
+    v_diff_pct NUMBER;
+BEGIN
+    v_r := v_month * 0.5 + 4;
+
+    v_si := v_p * v_r * v_t / 100;
+
+    v_ci := v_p *
+            POWER(1 + v_r / 100, v_t) - v_p;
+
+    v_si_amount := v_p + v_si;
+    v_ci_amount := v_p + v_ci;
+
+    v_diff_pct := (v_ci - v_si) / v_si * 100;
+
+    DBMS_OUTPUT.PUT_LINE('Principal: Rs.' ||
+                         TO_CHAR(v_p, '99,999.00'));
+
+    DBMS_OUTPUT.PUT_LINE('Rate: ' || v_r || '%');
+    DBMS_OUTPUT.PUT_LINE('Years: ' || v_t);
+
+    DBMS_OUTPUT.PUT_LINE('Simple Interest: Rs.' ||
+                         TO_CHAR(v_si, '99,999.00'));
+
+    DBMS_OUTPUT.PUT_LINE('Compound Interest: Rs.' ||
+                         TO_CHAR(v_ci, '99,999.00'));
+
+    DBMS_OUTPUT.PUT_LINE('SI Final Amount: Rs.' ||
+                         TO_CHAR(v_si_amount, '99,999.00'));
+
+    DBMS_OUTPUT.PUT_LINE('CI Final Amount: Rs.' ||
+                         TO_CHAR(v_ci_amount, '99,999.00'));
+
+    DBMS_OUTPUT.PUT_LINE('Difference: ' ||
+                         ROUND(v_diff_pct, 2) || '%');
+
+    IF v_diff_pct > 10 THEN
+        DBMS_OUTPUT.PUT_LINE(
+            'Tip: FD is better than savings account for this amount.'
+        );
+    END IF;
+END;
+/
+#q7
+SET SERVEROUTPUT ON;
+
+<<outer>>
+DECLARE
+    v_city VARCHAR2(30) := 'Gujarat';
+    v_num NUMBER := 100;
+BEGIN
+
+    DBMS_OUTPUT.PUT_LINE('Outer Block:');
+    DBMS_OUTPUT.PUT_LINE('City: ' || v_city);
+    DBMS_OUTPUT.PUT_LINE('Number: ' || v_num);
+
+    <<middle>>
+    DECLARE
+        v_city VARCHAR2(30) := 'Ahmedabad';
+        v_num NUMBER := 200;
+    BEGIN
+
+        DBMS_OUTPUT.PUT_LINE('Middle Block:');
+        DBMS_OUTPUT.PUT_LINE('City: ' || v_city);
+        DBMS_OUTPUT.PUT_LINE('Number: ' || v_num);
+
+        DECLARE
+            v_num NUMBER := 300;
+        BEGIN
+            DBMS_OUTPUT.PUT_LINE('Inner Block:');
+            DBMS_OUTPUT.PUT_LINE('City: ' || middle.v_city);
+            DBMS_OUTPUT.PUT_LINE('Number: ' || v_num);
+
+            DBMS_OUTPUT.PUT_LINE(
+                'Outer City: ' || outer.v_city
+            );
+        END;
+
+    END middle;
+
+    DBMS_OUTPUT.PUT_LINE('After Middle Block:');
+    DBMS_OUTPUT.PUT_LINE('City: ' || v_city);
+    DBMS_OUTPUT.PUT_LINE('Number: ' || v_num);
+
+END outer;
+/
+
+#q8
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_name VARCHAR2(100) := 'Bansi Gohel';
+    v_roll NUMBER := 39;
+    v_dob DATE := TO_DATE('01-JAN-2005', 'DD-MON-YYYY');
+
+    v_upper VARCHAR2(100);
+    v_first VARCHAR2(50);
+    v_id VARCHAR2(50);
+    v_age NUMBER;
+BEGIN
+    v_upper := UPPER(v_name);
+
+    v_first := SUBSTR(
+        v_upper,
+        1,
+        INSTR(v_upper, ' ') - 1
+    );
+
+    v_id := 'LJICA' ||
+            TO_CHAR(v_dob, 'YYYY') ||
+            LPAD(v_roll, 3, '0');
+
+    v_age := TRUNC(
+        MONTHS_BETWEEN(SYSDATE, v_dob) / 12
+    );
+
+    DBMS_OUTPUT.PUT_LINE('==============================');
+    DBMS_OUTPUT.PUT_LINE('       LJICA STUDENT ID');
+    DBMS_OUTPUT.PUT_LINE('==============================');
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Name', 15) || ': ' || v_upper
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('First Name', 15) || ': ' || v_first
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Roll No', 15) || ': ' || v_roll
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Student ID', 15) || ': ' || v_id
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Age', 15) || ': ' || v_age
+    );
+
+    DBMS_OUTPUT.PUT_LINE('==============================');
+END;
+/
+
+#q9
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_name VARCHAR2(50) := 'Bansi Gohel';
+    v_units NUMBER := 39 * 10 + 50;
+
+    c_rate CONSTANT NUMBER := 5;
+    c_fixed CONSTANT NUMBER := 70;
+
+    v_energy NUMBER;
+    v_total NUMBER;
+BEGIN
+    v_energy := v_units * c_rate;
+    v_total := v_energy + c_fixed;
+
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    DBMS_OUTPUT.PUT_LINE('     TORRENT POWER BILL');
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+
+    DBMS_OUTPUT.PUT_LINE('Consumer Name: ' || v_name);
+    DBMS_OUTPUT.PUT_LINE('Units: ' || v_units);
+    DBMS_OUTPUT.PUT_LINE('Energy Charge: Rs.' || v_energy);
+    DBMS_OUTPUT.PUT_LINE('Fixed Charge: Rs.' || c_fixed);
+    DBMS_OUTPUT.PUT_LINE('Total: Rs.' || v_total);
+END;
+/
+
+#q10
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_celsius NUMBER := 39 MOD 20 + 25;
+    v_fahrenheit NUMBER;
+    v_kelvin NUMBER;
+
+    v_f NUMBER := 98.6;
+    v_c2 NUMBER;
+BEGIN
+    v_fahrenheit := ROUND(v_celsius * 9 / 5 + 32, 1);
+    v_kelvin := v_celsius + 273.15;
+
+    v_c2 := (v_f - 32) * 5 / 9;
+
+    DBMS_OUTPUT.PUT_LINE('Celsius: ' || v_celsius || ' C');
+    DBMS_OUTPUT.PUT_LINE(
+        'Fahrenheit: ' || v_fahrenheit || ' F'
+    );
+    DBMS_OUTPUT.PUT_LINE(
+        'Kelvin: ' || v_kelvin || ' K'
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        '98.6 F in Celsius: ' || v_c2 || ' C'
+    );
+END;
+/
+
+#q11
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_n NUMBER := 39 MOD 12 + 1;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE(
+        'Today: ' ||
+        TO_CHAR(SYSDATE, 'Day, DD Month YYYY')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Date after ' || v_n || ' months: ' ||
+        TO_CHAR(ADD_MONTHS(SYSDATE, v_n), 'DD-MON-YYYY')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Last day of current month: ' ||
+        TO_CHAR(LAST_DAY(SYSDATE), 'DD-MON-YYYY')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Next Monday: ' ||
+        TO_CHAR(NEXT_DAY(SYSDATE, 'MONDAY'), 'DD-MON-YYYY')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Days left in this month: ' ||
+        TRUNC(LAST_DAY(SYSDATE) - SYSDATE)
+    );
+END;
+/
+
+#q12
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_m1 NUMBER := 69;
+    v_m2 NUMBER := 69;
+    v_m3 NUMBER := 69;
+    v_m4 NUMBER := 69;
+    v_m5 NUMBER := NULL;
+
+    v_total NUMBER;
+    v_pct NUMBER;
+    v_passed BOOLEAN;
+BEGIN
+    v_total := v_m1 + v_m2 + v_m3 + v_m4 + NVL(v_m5, 0);
+
+    v_pct := ROUND(v_total / 500 * 100, 2);
+
+    v_passed := v_pct >= 40;
+
+    DBMS_OUTPUT.PUT_LINE('Total Marks: ' || v_total);
+    DBMS_OUTPUT.PUT_LINE('Percentage: ' || v_pct);
+
+    -- BOOLEAN cannot be directly printed using DBMS_OUTPUT
+    DBMS_OUTPUT.PUT_LINE(
+        CASE
+            WHEN v_passed THEN 'PASS'
+            ELSE 'FAIL'
+        END
+    );
+END;
+/
+
+#q13
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_amount NUMBER := 39 * 137 + 1000;
+
+    v_n500 NUMBER;
+    v_n200 NUMBER;
+    v_n100 NUMBER;
+    v_rem NUMBER;
+BEGIN
+    v_n500 := TRUNC(v_amount / 500);
+    v_rem := MOD(v_amount, 500);
+
+    v_n200 := TRUNC(v_rem / 200);
+    v_rem := MOD(v_rem, 200);
+
+    v_n100 := TRUNC(v_rem / 100);
+    v_rem := MOD(v_rem, 100);
+
+    DBMS_OUTPUT.PUT_LINE('Withdrawal Amount: Rs.' || v_amount);
+    DBMS_OUTPUT.PUT_LINE('Rs.500 Notes: ' || v_n500);
+    DBMS_OUTPUT.PUT_LINE('Rs.200 Notes: ' || v_n200);
+    DBMS_OUTPUT.PUT_LINE('Rs.100 Notes: ' || v_n100);
+    DBMS_OUTPUT.PUT_LINE('Undispensed Amount: Rs.' || v_rem);
+END;
+/
+
+#q14
+SET SERVEROUTPUT ON;
+
+DECLARE
+    c_gst CONSTANT NUMBER := 18;
+
+    v_plan NUMBER := 599;
+    v_gst NUMBER;
+    v_total NUMBER;
+BEGIN
+    v_gst := v_plan * c_gst / 100;
+    v_total := v_plan + v_gst;
+
+    DBMS_OUTPUT.PUT_LINE('------------------------------');
+    DBMS_OUTPUT.PUT_LINE('       MOBILE RECHARGE');
+    DBMS_OUTPUT.PUT_LINE('------------------------------');
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Plan Price:', 15) ||
+        TO_CHAR(v_plan, '99,999.99')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('GST @18%:', 15) ||
+        TO_CHAR(v_gst, '99,999.99')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Total:', 15) ||
+        TO_CHAR(v_total, '99,999.99')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Validity:', 15) ||
+        TO_CHAR(SYSDATE + 28, 'DD-MON-YYYY')
+    );
+END;
+/
+
+#q15
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_dept NUMBER := (39 MOD 6 + 1) * 10;
+
+    v_count NUMBER;
+    v_avg NUMBER;
+    v_max NUMBER;
+BEGIN
+    SELECT COUNT(*),
+           ROUND(AVG(salary), 2),
+           MAX(salary)
+    INTO v_count, v_avg, v_max
+    FROM employees
+    WHERE department_id = v_dept;
+
+    DBMS_OUTPUT.PUT_LINE('Department ID: ' || v_dept);
+    DBMS_OUTPUT.PUT_LINE('Employee Count: ' || v_count);
+    DBMS_OUTPUT.PUT_LINE('Average Salary: Rs.' || v_avg);
+    DBMS_OUTPUT.PUT_LINE('Maximum Salary: Rs.' || v_max);
+
+    /*
+      COUNT(*) always returns a row, even when no employees
+      match the department. Therefore NO_DATA_FOUND is not raised.
+    */
+END;
+/
+
+#q16
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_id NUMBER := ((39 + 2) MOD 11 + 1) * 10;
+
+    v_dname departments.department_name%TYPE;
+    v_loc departments.location_id%TYPE;
+BEGIN
+    SELECT department_name, location_id
+    INTO v_dname, v_loc
+    FROM departments
+    WHERE department_id = v_id;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Dept ' || v_id ||
+        ': ' || v_dname ||
+        ' at location ' || v_loc
+    );
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE(
+            'Department not found - check the ID.'
+        );
+END;
+/
+
+#q17
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_p NUMBER := 39 * 10000 + 50000;
+    v_rate NUMBER := 9;
+    v_years NUMBER := 5;
+
+    v_r NUMBER;
+    v_n NUMBER;
+    v_emi NUMBER;
+    v_total NUMBER;
+    v_interest NUMBER;
+    v_interest_pct NUMBER;
+BEGIN
+    v_r := v_rate / 12 / 100;
+    v_n := v_years * 12;
+
+    v_emi := ROUND(
+        v_p * v_r * POWER(1 + v_r, v_n) /
+        (POWER(1 + v_r, v_n) - 1),
+        2
+    );
+
+    v_total := v_emi * v_n;
+    v_interest := v_total - v_p;
+
+    v_interest_pct := (v_interest / v_total) * 100;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Principal: Rs.' ||
+        TO_CHAR(v_p, '99,99,999.99')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Monthly EMI: Rs.' ||
+        TO_CHAR(v_emi, '99,99,999.99')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Total Payment: Rs.' ||
+        TO_CHAR(v_total, '99,99,999.99')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Total Interest: Rs.' ||
+        TO_CHAR(v_interest, '99,99,999.99')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Interest Percentage: ' ||
+        ROUND(v_interest_pct, 2) || '%'
+    );
+END;
+/
+
+#q18
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_raw VARCHAR2(100) := '  bANSI  gOHEL  ';
+
+    v_clean VARCHAR2(100);
+    v_first VARCHAR2(50);
+    v_last VARCHAR2(50);
+    v_email VARCHAR2(100);
+
+    v_before NUMBER;
+    v_after NUMBER;
+BEGIN
+    v_before := LENGTH(v_raw);
+
+    v_clean := TRIM(v_raw);
+
+    v_clean := REPLACE(v_clean, '  ', ' ');
+    v_clean := REPLACE(v_clean, '  ', ' ');
+
+    v_clean := INITCAP(v_clean);
+
+    v_first := SUBSTR(
+        v_clean,
+        1,
+        INSTR(v_clean, ' ') - 1
+    );
+
+    v_last := SUBSTR(
+        v_clean,
+        INSTR(v_clean, ' ') + 1
+    );
+
+    v_email := LOWER(
+        v_first || '.' ||
+        v_last || '@ljku.edu.in'
+    );
+
+    v_after := LENGTH(v_clean);
+
+    DBMS_OUTPUT.PUT_LINE('Original Name: ' || v_raw);
+    DBMS_OUTPUT.PUT_LINE('Cleaned Name: ' || v_clean);
+    DBMS_OUTPUT.PUT_LINE('First Name: ' || v_first);
+    DBMS_OUTPUT.PUT_LINE('Last Name: ' || v_last);
+    DBMS_OUTPUT.PUT_LINE('Email: ' || v_email);
+    DBMS_OUTPUT.PUT_LINE('Length Before: ' || v_before);
+    DBMS_OUTPUT.PUT_LINE('Length After: ' || v_after);
+END;
+/
+
+#q19
+SET SERVEROUTPUT ON;
+
+<<bank>>
+DECLARE
+    v_bank VARCHAR2(30) := 'LJ Bank';
+    v_total_deposit NUMBER := 0;
+    v_dep NUMBER := 39 * 1000;
+BEGIN
+
+    <<branch>>
+    DECLARE
+        v_branch VARCHAR2(30) := 'Porbandar';
+    BEGIN
+
+        bank.v_total_deposit :=
+            bank.v_total_deposit + v_dep;
+
+        DECLARE
+            v_token NUMBER := 1;
+        BEGIN
+            DBMS_OUTPUT.PUT_LINE(
+                bank.v_bank || ' | ' ||
+                branch.v_branch || ' | Token ' ||
+                v_token
+            );
+        END;
+
+        -- DBMS_OUTPUT.PUT_LINE(v_token);
+        -- Uncommenting the above line gives PLS-00201
+        -- because v_token is not visible outside its block.
+
+    END branch;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Bank Total Deposit: Rs.' ||
+        bank.v_total_deposit
+    );
+
+END bank;
+/
+
+#q20
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_name VARCHAR2(100) := 'Bansi Gohel';
+    v_roll NUMBER := 39;
+    v_dob DATE := TO_DATE('01-JAN-2005', 'DD-MON-YYYY');
+
+    v_pnr VARCHAR2(50);
+    v_jdate DATE;
+    v_fare NUMBER;
+    v_age NUMBER;
+    v_final_fare NUMBER;
+BEGIN
+    v_pnr :=
+        'GJ' ||
+        TO_CHAR(SYSDATE, 'YYMM') ||
+        LPAD(v_roll, 4, '0');
+
+    v_jdate :=
+        SYSDATE + (v_roll MOD 30 + 1);
+
+    v_fare := v_roll * 50 + 200;
+
+    v_age := TRUNC(
+        MONTHS_BETWEEN(SYSDATE, v_dob) / 12
+    );
+
+    IF v_age >= 60 THEN
+        v_final_fare := v_fare * 0.60;
+    ELSE
+        v_final_fare := v_fare;
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('================================');
+    DBMS_OUTPUT.PUT_LINE('       RAILWAY TICKET');
+    DBMS_OUTPUT.PUT_LINE('================================');
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Passenger Name', 20) || ': ' || v_name
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('PNR', 20) || ': ' || v_pnr
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Roll No', 20) || ': ' || v_roll
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Journey Date', 20) || ': ' ||
+        TO_CHAR(v_jdate, 'Day, DD-MON-YYYY')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Age', 20) || ': ' || v_age
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Base Fare', 20) || ': Rs.' || v_fare
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Final Fare', 20) || ': Rs.' ||
+        v_final_fare
+    );
+
+    DBMS_OUTPUT.PUT_LINE('================================');
+END;
+/
+
+#q21
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_id NUMBER := 100 + (39 MOD 20);
+
+    v_emp employees%ROWTYPE;
+
+    v_da NUMBER;
+    v_hra NUMBER;
+    v_pf NUMBER;
+    v_net NUMBER;
+BEGIN
+    SELECT *
+    INTO v_emp
+    FROM employees
+    WHERE employee_id = v_id;
+
+    v_da := v_emp.salary * 0.40;
+    v_hra := v_emp.salary * 0.20;
+    v_pf := v_emp.salary * 0.12;
+
+    v_net := v_emp.salary + v_da + v_hra - v_pf;
+
+    DBMS_OUTPUT.PUT_LINE('======================================');
+    DBMS_OUTPUT.PUT_LINE('             SALARY SLIP');
+    DBMS_OUTPUT.PUT_LINE('======================================');
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Company: LJ Company'
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Month: ' || TO_CHAR(SYSDATE, 'Month YYYY')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Employee ID: ' || v_emp.employee_id
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Employee Name: ' || v_emp.first_name
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Job ID: ' || v_emp.job_id
+    );
+
+    DBMS_OUTPUT.PUT_LINE('--------------------------------------');
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('Basic Salary', 20) ||
+        LPAD(TO_CHAR(v_emp.salary, '99,99,999.99'), 15)
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('DA', 20) ||
+        LPAD(TO_CHAR(v_da, '99,99,999.99'), 15)
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('HRA', 20) ||
+        LPAD(TO_CHAR(v_hra, '99,99,999.99'), 15)
+    );
+
+    DBMS_OUTPUT.PUT_LINE('--------------------------------------');
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('PF Deduction', 20) ||
+        LPAD(TO_CHAR(v_pf, '99,99,999.99'), 15)
+    );
+
+    DBMS_OUTPUT.PUT_LINE('--------------------------------------');
+
+    DBMS_OUTPUT.PUT_LINE(
+        RPAD('NET PAY', 20) ||
+        LPAD(TO_CHAR(v_net, '99,99,999.99'), 15)
+    );
+
+    DBMS_OUTPUT.PUT_LINE('======================================');
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Employee not found.');
+END;
+/
+
+#q22
+Run 1 — No Coupon
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_qty NUMBER := 39 MOD 5 + 2;
+    v_price NUMBER := 39 * 100 + 400;
+    v_coupon NUMBER := NULL;
+
+    v_gross NUMBER;
+    v_disc NUMBER;
+    v_taxable NUMBER;
+    v_total NUMBER;
+BEGIN
+    v_gross := v_qty * v_price;
+
+    v_disc := v_gross * NVL(v_coupon, 0) / 100;
+
+    v_taxable := v_gross - v_disc;
+
+    v_total := ROUND(v_taxable * 1.18);
+
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    DBMS_OUTPUT.PUT_LINE('       KIRANA BILL');
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+
+    DBMS_OUTPUT.PUT_LINE('Quantity: ' || v_qty);
+    DBMS_OUTPUT.PUT_LINE('Price: Rs.' || v_price);
+    DBMS_OUTPUT.PUT_LINE('Gross: Rs.' || v_gross);
+    DBMS_OUTPUT.PUT_LINE('Discount: Rs.' || v_disc);
+    DBMS_OUTPUT.PUT_LINE('Taxable: Rs.' || v_taxable);
+
+    DBMS_OUTPUT.PUT_LINE(
+        NVL2(
+            v_coupon,
+            'Coupon applied: ' || v_coupon || '%',
+            'No coupon'
+        )
+    );
+
+    DBMS_OUTPUT.PUT_LINE('Final Total: Rs.' || v_total);
+END;
+/
+Run 2 — 10% Coupon
+
+Only change:
+v_coupon NUMBER := 10;
+
+Full Code:
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_qty NUMBER := 39 MOD 5 + 2;
+    v_price NUMBER := 39 * 100 + 400;
+    v_coupon NUMBER := 10;
+
+    v_gross NUMBER;
+    v_disc NUMBER;
+    v_taxable NUMBER;
+    v_total NUMBER;
+BEGIN
+    v_gross := v_qty * v_price;
+
+    v_disc := v_gross * NVL(v_coupon, 0) / 100;
+
+    v_taxable := v_gross - v_disc;
+
+    v_total := ROUND(v_taxable * 1.18);
+
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    DBMS_OUTPUT.PUT_LINE('       KIRANA BILL');
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+
+    DBMS_OUTPUT.PUT_LINE('Quantity: ' || v_qty);
+    DBMS_OUTPUT.PUT_LINE('Price: Rs.' || v_price);
+    DBMS_OUTPUT.PUT_LINE('Gross: Rs.' || v_gross);
+    DBMS_OUTPUT.PUT_LINE('Discount: Rs.' || v_disc);
+    DBMS_OUTPUT.PUT_LINE('Taxable: Rs.' || v_taxable);
+
+    DBMS_OUTPUT.PUT_LINE(
+        NVL2(
+            v_coupon,
+            'Coupon applied: ' || v_coupon || '%',
+            'No coupon'
+        )
+    );
+
+    DBMS_OUTPUT.PUT_LINE('Final Total: Rs.' || v_total);
+END;
+/
+
+#q23
+SET SERVEROUTPUT ON;
+
+DECLARE
+    -- Bug 1: Assignment operator must be :=, not =
+    -- Bug 2: VARCHAR2(5) is too small for full name
+    v_name VARCHAR2(50) := 'Bansi Gohel';
+
+    -- Bug 3: CONSTANT must be initialized during declaration
+    v_bonus CONSTANT NUMBER := 0.1;
+
+    -- Bug 4: Missing semicolon after declaration
+    v_sal NUMBER := 59000;
+
+    v_fname employees.first_name%TYPE;
+    v_bonus_amount NUMBER;
+BEGIN
+    v_bonus_amount := v_sal * v_bonus;
+
+    -- Bug 5: SELECT inside PL/SQL requires INTO
+    SELECT first_name
+    INTO v_fname
+    FROM employees
+    WHERE employee_id = 100;
+
+    DBMS_OUTPUT.PUT_LINE('Name: ' || v_name);
+    DBMS_OUTPUT.PUT_LINE('Employee Name: ' || v_fname);
+    DBMS_OUTPUT.PUT_LINE('Salary: Rs.' || v_sal);
+    DBMS_OUTPUT.PUT_LINE('Bonus: Rs.' || v_bonus_amount);
+END;
+/
+
+
+
+
+
+
+
+

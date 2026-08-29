@@ -1,0 +1,639 @@
+#q1
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_roll_no NUMBER := 39;
+
+    v_m1 NUMBER := 75;
+    v_m2 NUMBER := 68;
+    v_m3 NUMBER := 82;
+    v_m4 NUMBER := 71;
+    v_m5 NUMBER := 80;
+
+    v_total NUMBER;
+    v_percentage NUMBER;
+    v_grade VARCHAR2(10);
+    v_result VARCHAR2(20);
+BEGIN
+    v_total := v_m1 + v_m2 + v_m3 + v_m4 + v_m5;
+    v_percentage := v_total / 5;
+
+    -- Grade
+    IF v_percentage >= 90 THEN
+        v_grade := 'A+';
+    ELSIF v_percentage >= 80 THEN
+        v_grade := 'A';
+    ELSIF v_percentage >= 70 THEN
+        v_grade := 'B+';
+    ELSIF v_percentage >= 60 THEN
+        v_grade := 'B';
+    ELSIF v_percentage >= 50 THEN
+        v_grade := 'C';
+    ELSE
+        v_grade := 'FAIL';
+    END IF;
+
+    -- Result
+    IF v_m1 >= 35 AND v_m2 >= 35
+       AND v_m3 >= 35 AND v_m4 >= 35
+       AND v_m5 >= 35 THEN
+
+        -- Nested IF for distinction
+        IF v_percentage >= 75 THEN
+            v_result := 'DISTINCTION';
+        ELSIF v_percentage >= 60 THEN
+            v_result := 'PASS';
+        ELSE
+            v_result := 'PASS';
+        END IF;
+
+    ELSE
+        v_result := 'FAIL';
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+    DBMS_OUTPUT.PUT_LINE('        GRADE CARD');
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Roll No    : ' || v_roll_no);
+    DBMS_OUTPUT.PUT_LINE('Mark 1     : ' || v_m1);
+    DBMS_OUTPUT.PUT_LINE('Mark 2     : ' || v_m2);
+    DBMS_OUTPUT.PUT_LINE('Mark 3     : ' || v_m3);
+    DBMS_OUTPUT.PUT_LINE('Mark 4     : ' || v_m4);
+    DBMS_OUTPUT.PUT_LINE('Mark 5     : ' || v_m5);
+    DBMS_OUTPUT.PUT_LINE('Total      : ' || v_total);
+    DBMS_OUTPUT.PUT_LINE('Percentage : ' || v_percentage || '%');
+    DBMS_OUTPUT.PUT_LINE('Grade      : ' || v_grade);
+    DBMS_OUTPUT.PUT_LINE('Result     : ' || v_result);
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+END;
+/
+
+#q2
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_roll_no NUMBER := 39;
+
+    v_gross_salary NUMBER := 1000000;
+    v_standard_deduction NUMBER := 75000;
+
+    v_taxable_income NUMBER;
+    v_tax NUMBER := 0;
+    v_monthly_tds NUMBER;
+    v_take_home NUMBER;
+BEGIN
+    v_taxable_income := v_gross_salary - v_standard_deduction;
+
+    -- Searched CASE for tax calculation
+    CASE
+        WHEN v_taxable_income <= 300000 THEN
+            v_tax := 0;
+
+        WHEN v_taxable_income <= 600000 THEN
+            v_tax := (v_taxable_income - 300000) * 0.05;
+
+        WHEN v_taxable_income <= 900000 THEN
+            v_tax := 15000
+                    + (v_taxable_income - 600000) * 0.10;
+
+        WHEN v_taxable_income <= 1200000 THEN
+            v_tax := 15000 + 30000
+                    + (v_taxable_income - 900000) * 0.15;
+
+        WHEN v_taxable_income <= 1500000 THEN
+            v_tax := 15000 + 30000 + 45000
+                    + (v_taxable_income - 1200000) * 0.20;
+
+        ELSE
+            v_tax := 15000 + 30000 + 45000 + 60000
+                    + (v_taxable_income - 1500000) * 0.30;
+    END CASE;
+
+    v_monthly_tds := v_tax / 12;
+    v_take_home := v_gross_salary - v_tax;
+
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+    DBMS_OUTPUT.PUT_LINE('     INCOME TAX CALCULATOR');
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Roll No          : ' || v_roll_no);
+    DBMS_OUTPUT.PUT_LINE('Gross Salary     : Rs.' || v_gross_salary);
+    DBMS_OUTPUT.PUT_LINE('Standard Deduct. : Rs.' || v_standard_deduction);
+    DBMS_OUTPUT.PUT_LINE('Taxable Income   : Rs.' || v_taxable_income);
+    DBMS_OUTPUT.PUT_LINE('Tax              : Rs.' || v_tax);
+    DBMS_OUTPUT.PUT_LINE('Monthly TDS      : Rs.' || v_monthly_tds);
+    DBMS_OUTPUT.PUT_LINE('Take Home Salary : Rs.' || v_take_home);
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+END;
+/
+
+#q3
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_roll_no NUMBER := 39;
+
+    v_balance NUMBER;
+    v_withdraw NUMBER;
+    v_total_withdraw NUMBER := 0;
+    v_transactions NUMBER := 0;
+    v_choice NUMBER;
+BEGIN
+    v_balance := v_roll_no * 500 + 5000;
+
+    LOOP
+        DBMS_OUTPUT.PUT_LINE('----------------------------');
+        DBMS_OUTPUT.PUT_LINE('          ATM MENU');
+        DBMS_OUTPUT.PUT_LINE('----------------------------');
+        DBMS_OUTPUT.PUT_LINE('1. Withdraw');
+        DBMS_OUTPUT.PUT_LINE('2. Exit');
+
+        -- Simulated transaction
+        v_choice := 1;
+
+        IF v_choice = 1 THEN
+
+            v_withdraw := 5000;
+
+            IF v_withdraw > 0 AND v_withdraw <= 10000 THEN
+
+                IF v_withdraw <= v_balance THEN
+                    v_balance := v_balance - v_withdraw;
+                    v_total_withdraw := v_total_withdraw + v_withdraw;
+                    v_transactions := v_transactions + 1;
+
+                    DBMS_OUTPUT.PUT_LINE(
+                        'Withdrawn : Rs.' || v_withdraw
+                    );
+
+                    DBMS_OUTPUT.PUT_LINE(
+                        'Balance   : Rs.' || v_balance
+                    );
+                ELSE
+                    DBMS_OUTPUT.PUT_LINE('Insufficient balance.');
+                END IF;
+
+            ELSE
+                DBMS_OUTPUT.PUT_LINE(
+                    'Invalid amount. Maximum Rs.10000.'
+                );
+            END IF;
+
+        ELSE
+            EXIT;
+        END IF;
+
+        EXIT WHEN v_transactions >= 3;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    DBMS_OUTPUT.PUT_LINE('Total Withdrawn : Rs.' ||
+                         v_total_withdraw);
+    DBMS_OUTPUT.PUT_LINE('Transactions    : ' ||
+                         v_transactions);
+    DBMS_OUTPUT.PUT_LINE('Closing Balance : Rs.' ||
+                         v_balance);
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+END;
+/
+
+#q4
+Part A — Multiplication Table
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_roll_no NUMBER := 39;
+    v_num NUMBER;
+BEGIN
+    v_num := MOD(v_roll_no, 9) + 2;
+
+    DBMS_OUTPUT.PUT_LINE('Table of ' || v_num);
+
+    FOR i IN 1..20 LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            v_num || ' x ' || i || ' = ' || (v_num * i)
+        );
+    END LOOP;
+END;
+/
+Part B — Star Pyramid
+SET SERVEROUTPUT ON;
+
+BEGIN
+    FOR i IN 1..5 LOOP
+
+        FOR j IN 1..i LOOP
+            DBMS_OUTPUT.PUT('*');
+        END LOOP;
+
+        DBMS_OUTPUT.NEW_LINE;
+    END LOOP;
+END;
+/
+Part C — Right-Angled Star Triangle
+SET SERVEROUTPUT ON;
+
+BEGIN
+    FOR i IN 1..5 LOOP
+
+        FOR j IN 1..i LOOP
+            DBMS_OUTPUT.PUT('*');
+        END LOOP;
+
+        DBMS_OUTPUT.NEW_LINE;
+    END LOOP;
+END;
+/
+Part D — Pyramid
+SET SERVEROUTPUT ON;
+
+BEGIN
+    FOR i IN 1..5 LOOP
+
+        FOR j IN 1..(5-i) LOOP
+            DBMS_OUTPUT.PUT(' ');
+        END LOOP;
+
+        FOR j IN 1..(2*i-1) LOOP
+            DBMS_OUTPUT.PUT('*');
+        END LOOP;
+
+        DBMS_OUTPUT.NEW_LINE;
+    END LOOP;
+END;
+/
+Part E — Same Triangle but REVERSE
+SET SERVEROUTPUT ON;
+
+BEGIN
+    FOR i IN REVERSE 1..5 LOOP
+
+        FOR j IN 1..i LOOP
+            DBMS_OUTPUT.PUT('*');
+        END LOOP;
+
+        DBMS_OUTPUT.NEW_LINE;
+    END LOOP;
+END;
+/
+
+#q5
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_roll_no NUMBER := 39;
+    v_n NUMBER;
+
+    v_a NUMBER := 0;
+    v_b NUMBER := 1;
+    v_c NUMBER;
+BEGIN
+    v_n := 5 + MOD(v_roll_no, 8);
+
+    DBMS_OUTPUT.PUT_LINE(
+        'First ' || v_n || ' Fibonacci numbers:'
+    );
+
+    FOR i IN 1..v_n LOOP
+        DBMS_OUTPUT.PUT(v_a || ' ');
+
+        v_c := v_a + v_b;
+        v_a := v_b;
+        v_b := v_c;
+    END LOOP;
+
+    DBMS_OUTPUT.NEW_LINE;
+END;
+/
+Part B — Prime Number Check
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_num NUMBER := 39;
+    v_i NUMBER := 2;
+    v_prime BOOLEAN := TRUE;
+BEGIN
+    IF v_num < 2 THEN
+        v_prime := FALSE;
+    ELSE
+        WHILE v_i <= SQRT(v_num) LOOP
+
+            IF MOD(v_num, v_i) = 0 THEN
+                v_prime := FALSE;
+                EXIT;
+            END IF;
+
+            v_i := v_i + 1;
+        END LOOP;
+    END IF;
+
+    IF v_prime THEN
+        DBMS_OUTPUT.PUT_LINE(v_num || ' is Prime');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE(v_num || ' is Not Prime');
+    END IF;
+END;
+/
+Part C — Count Prime Numbers
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_count NUMBER := 0;
+    v_prime BOOLEAN;
+BEGIN
+    FOR v_num IN 1..100 LOOP
+
+        v_prime := TRUE;
+
+        IF v_num < 2 THEN
+            v_prime := FALSE;
+        ELSE
+            FOR i IN 2..FLOOR(SQRT(v_num)) LOOP
+
+                IF MOD(v_num, i) = 0 THEN
+                    v_prime := FALSE;
+                    EXIT;
+                END IF;
+
+            END LOOP;
+        END IF;
+
+        IF v_prime THEN
+            v_count := v_count + 1;
+        END IF;
+
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Number of primes between 1 and 100 = ' || v_count
+    );
+END;
+/
+Part D — GCD
+SET SERVEROUTPUT ON;
+
+DECLARE
+    a NUMBER := 48;
+    b NUMBER := 18;
+    r NUMBER;
+BEGIN
+    WHILE b <> 0 LOOP
+
+        r := MOD(a, b);
+        a := b;
+        b := r;
+
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('GCD = ' || a);
+END;
+/
+Part E — Perfect Number
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_num NUMBER := 28;
+    v_sum NUMBER := 0;
+BEGIN
+    FOR i IN 1..FLOOR(v_num / 2) LOOP
+
+        IF MOD(v_num, i) = 0 THEN
+            v_sum := v_sum + i;
+        END IF;
+
+    END LOOP;
+
+    IF v_sum = v_num THEN
+        DBMS_OUTPUT.PUT_LINE(
+            v_num || ' is a Perfect Number'
+        );
+    ELSE
+        DBMS_OUTPUT.PUT_LINE(
+            v_num || ' is Not a Perfect Number'
+        );
+    END IF;
+END;
+/
+
+#q6
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_roll_no NUMBER := 39;
+
+    v_card CHAR(1) := 'A';
+    v_km NUMBER := 6;
+    v_rain CHAR(1) := 'Y';
+    v_festival CHAR(1) := 'N';
+    v_peak CHAR(1) := 'Y';
+
+    v_base NUMBER := 0;
+    v_distance_charge NUMBER := 0;
+    v_rain_charge NUMBER := 0;
+    v_festival_charge NUMBER := 0;
+    v_peak_charge NUMBER := 0;
+
+    v_total NUMBER := 0;
+BEGIN
+
+    -- Base charge according to distance
+    IF v_km < 3 THEN
+        v_base := 30;
+    ELSIF v_km <= 8 THEN
+        v_base := 45;
+    ELSE
+        v_base := 60;
+    END IF;
+
+    -- Distance charge
+    IF v_km > 3 THEN
+        v_distance_charge := (v_km - 3) * 10;
+    END IF;
+
+    -- Rain surcharge
+    IF v_rain = 'Y' THEN
+        v_rain_charge := 15;
+    END IF;
+
+    -- Festival surcharge
+    IF v_festival = 'Y' THEN
+        v_festival_charge := 20;
+    END IF;
+
+    -- Peak surcharge
+    IF v_peak = 'Y' THEN
+        v_peak_charge := 10;
+    END IF;
+
+    v_total := v_base
+             + v_distance_charge
+             + v_rain_charge
+             + v_festival_charge
+             + v_peak_charge;
+
+    -- Card A gets 50% off
+    IF v_card = 'A' THEN
+        v_total := v_total * 0.50;
+    END IF;
+
+    -- Minimum delivery charge
+    IF v_total < 30 THEN
+        v_total := 30;
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+    DBMS_OUTPUT.PUT_LINE('     ZOMATO DELIVERY RECEIPT');
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Roll No          : ' || v_roll_no);
+    DBMS_OUTPUT.PUT_LINE('Card             : ' || v_card);
+    DBMS_OUTPUT.PUT_LINE('Distance         : ' || v_km || ' km');
+    DBMS_OUTPUT.PUT_LINE('Base Charge      : Rs.' || v_base);
+    DBMS_OUTPUT.PUT_LINE('Distance Charge  : Rs.' ||
+                         v_distance_charge);
+    DBMS_OUTPUT.PUT_LINE('Rain Charge      : Rs.' ||
+                         v_rain_charge);
+    DBMS_OUTPUT.PUT_LINE('Festival Charge  : Rs.' ||
+                         v_festival_charge);
+    DBMS_OUTPUT.PUT_LINE('Peak Charge      : Rs.' ||
+                         v_peak_charge);
+    DBMS_OUTPUT.PUT_LINE('Final Delivery   : Rs.' ||
+                         v_total);
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+END;
+/
+#q7
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_roll_no NUMBER := 39;
+
+    v_attendance NUMBER := 85;
+    v_theory_marks NUMBER := 60;
+    v_practical_marks NUMBER := 55;
+
+    v_total NUMBER;
+    v_percentage NUMBER;
+    v_grade VARCHAR2(20);
+    v_result VARCHAR2(20);
+BEGIN
+
+    v_total := v_theory_marks + v_practical_marks;
+    v_percentage := v_total / 2;
+
+    -- Attendance check
+    IF v_attendance < 40 THEN
+        v_result := 'FAIL';
+
+    ELSE
+        -- Marks check
+        IF v_theory_marks < 28
+           OR v_practical_marks < 20 THEN
+
+            v_result := 'FAIL';
+
+        ELSE
+
+            -- Grade using CASE
+            CASE
+                WHEN v_percentage >= 75 THEN
+                    v_grade := 'DISTINCTION';
+
+                WHEN v_percentage >= 60 THEN
+                    v_grade := 'A';
+
+                WHEN v_percentage >= 50 THEN
+                    v_grade := 'B';
+
+                WHEN v_percentage >= 40 THEN
+                    v_grade := 'C';
+
+                ELSE
+                    v_grade := 'FAIL';
+            END CASE;
+
+            v_result := 'PASS';
+
+        END IF;
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+    DBMS_OUTPUT.PUT_LINE('       STUDENT RESULT');
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Roll No          : ' || v_roll_no);
+    DBMS_OUTPUT.PUT_LINE('Attendance       : ' ||
+                         v_attendance || '%');
+    DBMS_OUTPUT.PUT_LINE('Theory Marks     : ' ||
+                         v_theory_marks);
+    DBMS_OUTPUT.PUT_LINE('Practical Marks  : ' ||
+                         v_practical_marks);
+    DBMS_OUTPUT.PUT_LINE('Total Marks      : ' || v_total);
+    DBMS_OUTPUT.PUT_LINE('Percentage       : ' ||
+                         v_percentage || '%');
+    DBMS_OUTPUT.PUT_LINE('Grade            : ' || v_grade);
+    DBMS_OUTPUT.PUT_LINE('Result           : ' || v_result);
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+END;
+/
+
+#q8
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_roll_no NUMBER := 39;
+
+    v_monthly_salary NUMBER := 50000;
+    v_existing_emi NUMBER := 5000;
+    v_loan_amount NUMBER := 1000000;
+    v_annual_rate NUMBER := 10;
+
+    v_monthly_rate NUMBER;
+    v_emi NUMBER;
+    v_total_emi NUMBER;
+    v_max_emi NUMBER;
+    v_status VARCHAR2(20);
+
+    v_months NUMBER := 12;
+BEGIN
+
+    v_monthly_rate := v_annual_rate / 12 / 100;
+
+    -- Maximum EMI = 40% of salary
+    v_max_emi := v_monthly_salary * 0.40;
+
+    -- EMI calculation
+    v_emi := v_loan_amount * v_monthly_rate *
+             POWER(1 + v_monthly_rate, v_months) /
+             (POWER(1 + v_monthly_rate, v_months) - 1);
+
+    v_total_emi := v_existing_emi + v_emi;
+
+    -- Decision using CASE
+    CASE
+        WHEN v_total_emi <= v_max_emi THEN
+            v_status := 'APPROVED';
+
+        ELSE
+            v_status := 'REJECTED';
+    END CASE;
+
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+    DBMS_OUTPUT.PUT_LINE('   LOAN AFFORDABILITY CHECKER');
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Roll No          : ' || v_roll_no);
+    DBMS_OUTPUT.PUT_LINE('Monthly Salary   : Rs.' ||
+                         v_monthly_salary);
+    DBMS_OUTPUT.PUT_LINE('Existing EMI     : Rs.' ||
+                         v_existing_emi);
+    DBMS_OUTPUT.PUT_LINE('Loan Amount      : Rs.' ||
+                         v_loan_amount);
+    DBMS_OUTPUT.PUT_LINE('Interest Rate    : ' ||
+                         v_annual_rate || '%');
+    DBMS_OUTPUT.PUT_LINE('Loan EMI         : Rs.' ||
+                         ROUND(v_emi, 2));
+    DBMS_OUTPUT.PUT_LINE('Total EMI        : Rs.' ||
+                         ROUND(v_total_emi, 2));
+    DBMS_OUTPUT.PUT_LINE('Maximum EMI      : Rs.' ||
+                         v_max_emi);
+    DBMS_OUTPUT.PUT_LINE('Decision         : ' || v_status);
+    DBMS_OUTPUT.PUT_LINE('--------------------------------');
+END;
+/
